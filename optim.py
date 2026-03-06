@@ -1,34 +1,5 @@
 import numpy as np
 
-"""
-This file implements various first-order update rules that are commonly used
-for training neural networks. Each update rule accepts current weights and the
-gradient of the loss with respect to those weights and produces the next set of
-weights. Each update rule has the same interface:
-
-def update(w, dw, config=None):
-
-Inputs:
-  - w: A numpy array giving the current weights.
-  - dw: A numpy array of the same shape as w giving the gradient of the
-    loss with respect to w.
-  - config: A dictionary containing hyperparameter values such as learning
-    rate, momentum, etc. If the update rule requires caching values over many
-    iterations, then config will also hold these cached values.
-
-Returns:
-  - next_w: The next point after the update.
-  - config: The config dictionary to be passed to the next iteration of the
-    update rule.
-
-NOTE: For most update rules, the default learning rate will probably not
-perform well; however the default values of the other hyperparameters should
-work well for a variety of different problems.
-
-For efficiency, update rules may perform in-place updates, mutating w and
-setting next_w equal to w.
-"""
-
 
 def sgd(w, dw, config=None):
     """
@@ -62,20 +33,10 @@ def sgd_momentum(w, dw, config=None):
     config.setdefault("momentum", 0.9)
     v = config.get("velocity", np.zeros_like(w))
 
-    next_w = None
-    ###########################################################################
-    # TODO: Implement the momentum update formula. Store the updated value in #
-    # the next_w variable. You should also use and update the velocity v.     #
-    ###########################################################################
-    # ~~START DELETE~~
     v *= config["momentum"]
     v -= config["learning_rate"] * dw
     w += v
     next_w = w
-    # ~~END DELETE~~
-    ###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
     config["velocity"] = v
 
     return next_w, config
@@ -100,13 +61,7 @@ def rmsprop(w, dw, config=None):
     config.setdefault("epsilon", 1e-8)
     config.setdefault("cache", np.zeros_like(w))
 
-    next_w = None
-    ###########################################################################
-    # TODO: Implement the RMSprop update formula, storing the next value of w #
-    # in the next_w variable. Don't forget to update cache value stored in    #
-    # config['cache'].                                                        #
-    ###########################################################################
-    # ~~START DELETE~~
+
     rho = config["decay_rate"]
     lr = config["learning_rate"]
     eps = config["epsilon"]
@@ -115,10 +70,6 @@ def rmsprop(w, dw, config=None):
     step = -(lr * dw) / (np.sqrt(config["cache"]) + eps)
     w += step
     next_w = w
-    # ~~END DELETE~~
-    ###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
 
     return next_w, config
 
@@ -147,16 +98,7 @@ def adam(w, dw, config=None):
     config.setdefault("v", np.zeros_like(w))
     config.setdefault("t", 0)
 
-    next_w = None
-    ###########################################################################
-    # TODO: Implement the Adam update formula, storing the next value of w in #
-    # the next_w variable. Don't forget to update the m, v, and t variables   #
-    # stored in config.                                                       #
-    #                                                                         #
-    # NOTE: In order to match the reference output, please modify t _before_  #
-    # using it in any calculations.                                           #
-    ###########################################################################
-    # ~~START DELETE~~
+
     beta1, beta2, eps = config["beta1"], config["beta2"], config["epsilon"]
     t, m, v = config["t"], config["m"], config["v"]
     m = beta1 * m + (1 - beta1) * dw
@@ -168,9 +110,5 @@ def adam(w, dw, config=None):
     config["m"] = m
     config["v"] = v
     next_w = w
-    # ~~END DELETE~~
-    ###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
 
     return next_w, config

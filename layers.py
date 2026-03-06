@@ -79,9 +79,6 @@ def relu_forward(x):
 
     out = np.maximum(0,x)
 
-    ###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
     cache = x
     return out, cache
 
@@ -106,9 +103,7 @@ def relu_backward(dout, cache):
     # do element-wise multiply to emulate 1(x>0) , a dot-product will mess up the result 
     dx = dout*max_val 
 
-    ###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
+
     return dx
 
 
@@ -142,9 +137,7 @@ def softmax_loss(x, y):
 
     # x in this case is the softmax score
     dx /= num_examples
-    ###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
+
     return loss, dx
 
 
@@ -235,10 +228,7 @@ def batchnorm_backward(dout, cache):
 
     # dx_hat . dx + dvar . dx + dmean . dx
     dx = (dx_hat/np.sqrt(variance + eps))  + (dvar * 2.0 * x_centered / N) + (dmean / N)
-  
-    ###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
+
 
     return dx, dgamma, dbeta
 
@@ -273,9 +263,7 @@ def layernorm_forward(x, gamma, beta, ln_param):
 
     out = gamma *norm_batch + beta
     cache = (mean,variance,x_centered,norm_batch,gamma,eps)
-###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
+
     return out, cache
 
 
@@ -306,9 +294,7 @@ def layernorm_backward(dout, cache):
    
     # dx_hat . dx + dvar . dx + dmean . dx
     dx = (dx_hat/np.sqrt(variance + eps))  + (dvar * 2.0 * x_centered / N) + (dmean / N)
-    ###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
+
     return dx, dgamma, dbeta
 
 

@@ -48,9 +48,9 @@ def affine_norm_relu_forward(x, w, b, normalization = None ,dropout= 1,gamma = N
     out , cache["fc"] = affine_forward(x,w,b)
 
     if normalization == "batchnorm" : 
-      out ,cache["norm"] = batchnorm_forward (out,gamma,beta,bn_param)
+      out ,cache["norm"] = batchnorm_forward (out,gamma,beta,bn_parmas)
     elif normalization == "layernorm" : 
-      out ,cache["norm"] = layernorm_forward (out,gamma,beta,bn_param)
+      out ,cache["norm"] = layernorm_forward (out,gamma,beta,bn_parmas)
 
     out , cache["relu"] = relu_forward(out)
     if dropout : 
@@ -113,6 +113,19 @@ def conv_relu_backward(dout, cache):
 
 
 def conv_bn_relu_forward(x, w, b, gamma, beta, conv_param, bn_param):
+    """
+     A convenience layer that performs a convolution followed by batch-normalization followed by a ReLU.
+
+     Inputs:
+     - x: Input to the convolutional layer
+     - w, b, conv_param: Weights and parameters for the convolutional layer
+     - gamma , beta ,bn_param: Scale and Shift values for BatchNorm
+
+
+     Returns a tuple of:
+     - out: Output from the ReLU
+     - cache: Object to give to the backward pass
+     """
     a, conv_cache = conv_forward_fast(x, w, b, conv_param)
     an, bn_cache = spatial_batchnorm_forward(a, gamma, beta, bn_param)
     out, relu_cache = relu_forward(an)
@@ -121,6 +134,9 @@ def conv_bn_relu_forward(x, w, b, gamma, beta, conv_param, bn_param):
 
 
 def conv_bn_relu_backward(dout, cache):
+    """
+     Backward pass for the conv-batchnorm-relu convenience layer.
+     """
     conv_cache, bn_cache, relu_cache = cache
     dan = relu_backward(dout, relu_cache)
     da, dgamma, dbeta = spatial_batchnorm_backward(dan, bn_cache)
