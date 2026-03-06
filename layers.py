@@ -20,17 +20,12 @@ def affine_forward(x, w, b):
     - out: output, of shape (N, M)
     - cache: (x, w, b)
     """
-    out = None
-    ###########################################################################
-    # TODO: Copy over your solution from Assignment 1.                        #
-    ###########################################################################
+
+
     x_reshaped = np.reshape(x,(x.shape[0],-1))
     #(N,D) * (D,M) = (N,M) + (1,M) = (N,M)
     out = x_reshaped.dot(w)+b
-    
-    ###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
+
     cache = (x, w, b)
     return out, cache
 
@@ -51,10 +46,8 @@ def affine_backward(dout, cache):
     - db: Gradient with respect to b, of shape (M,)
     """
     x, w, b = cache
-    dx, dw, db = None, None, None
-    ###########################################################################
-    # TODO: Copy over your solution from Assignment 1.                        #
-    ###########################################################################
+
+
 
     # have to return dx in same shape as the input during forwards function 
     dx = (dout.dot(w.T)).reshape(x.shape)
@@ -65,9 +58,7 @@ def affine_backward(dout, cache):
     # as the derivative of bias is a column vector of 1s ,db is just a sum of row value of the upstream gradients dout 
     db = (np.sum(dout,axis= 0, keepdims=True )).reshape(b.shape)
 
-    ###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
+
     return dx, dw, db
 
 
@@ -81,12 +72,9 @@ def relu_forward(x):
     - out: Output, of the same shape as x
     - cache: x
     """
-    out = None
-    ###########################################################################
-    # TODO: Copy over your solution from Assignment 1.                        #
-    ###########################################################################
 
-    # computes element-wise maximum between 0 and the elemnts of input array x.
+
+    # computes element-wise maximum between 0 and the elements of input array x.
     # if any element of x is less then 0 than 0 will be the maximum value i.e 0 > x[i] 
 
     out = np.maximum(0,x)
@@ -109,9 +97,7 @@ def relu_backward(dout, cache):
     - dx: Gradient with respect to x
     """
     dx, x = None, cache
-    ###########################################################################
-    # TODO: Copy over your solution from Assignment 1.                        #
-    ###########################################################################
+
 
     max_val= np.maximum(0,x)
 
@@ -139,11 +125,9 @@ def softmax_loss(x, y):
     - loss: Scalar giving the loss
     - dx: Gradient of the loss with respect to x
     """
-    loss, dx = None, None
+
     num_examples = x.shape[0]
-    ###########################################################################
-    # TODO: Copy over your solution from Assignment 1.                        #
-    ###########################################################################
+
     shifted_logits = x - np.max(x, axis=1, keepdims=True)
     exp_scores = np.exp(shifted_logits)
 
@@ -166,25 +150,6 @@ def softmax_loss(x, y):
 
 def batchnorm_forward(x, gamma, beta, bn_param):
     """Forward pass for batch normalization.
-
-    During training the sample mean and (uncorrected) sample variance are
-    computed from minibatch statistics and used to normalize the incoming data.
-    During training we also keep an exponentially decaying running mean of the
-    mean and variance of each feature, and these averages are used to normalize
-    data at test-time.
-
-    At each timestep we update the running averages for mean and variance using
-    an exponential decay based on the momentum parameter:
-
-    running_mean = momentum * running_mean + (1 - momentum) * sample_mean
-    running_var = momentum * running_var + (1 - momentum) * sample_var
-
-    Note that the batch normalization paper suggests a different test-time
-    behavior: they compute sample mean and variance for each feature using a
-    large number of training images rather than using a running average. For
-    this implementation we have chosen to use running averages instead since
-    they do not require an additional estimation step; the torch7
-    implementation of batch normalization also uses running averages.
 
     Input:
     - x: Data of shape (N, D)
@@ -211,27 +176,7 @@ def batchnorm_forward(x, gamma, beta, bn_param):
 
     out, cache = None, None
     if mode == "train":
-        #######################################################################
-        # TODO: Implement the training-time forward pass for batch norm.      #
-        # Use minibatch statistics to compute the mean and variance, use      #
-        # these statistics to normalize the incoming data, and scale and      #
-        # shift the normalized data using gamma and beta.                     #
-        #                                                                     #
-        # You should store the output in the variable out. Any intermediates  #
-        # that you need for the backward pass should be stored in the cache   #
-        # variable.                                                           #
-        #                                                                     #
-        # You should also use your computed sample mean and variance together #
-        # with the momentum variable to update the running mean and running   #
-        # variance, storing your result in the running_mean and running_var   #
-        # variables.                                                          #
-        #                                                                     #
-        # Note that though you should be keeping track of the running         #
-        # variance, you should normalize the data based on the standard       #
-        # deviation (square root of variance) instead!                        #
-        # Referencing the original paper (https://arxiv.org/abs/1502.03167)   #
-        # might prove to be helpful.                                          #
-        #######################################################################
+
         mean = np.mean(x,axis=0)
         x_centered = x - mean 
         variance = np.mean(x_centered**2,axis=0)
@@ -243,22 +188,13 @@ def batchnorm_forward(x, gamma, beta, bn_param):
 
         out = gamma *norm_batch + beta
         cache = (mean,variance,x_centered,norm_batch,gamma,eps)
-        #######################################################################
-        #                           END OF YOUR CODE                          #
-        #######################################################################
+
     elif mode == "test":
-        #######################################################################
-        # TODO: Implement the test-time forward pass for batch normalization. #
-        # Use the running mean and variance to normalize the incoming data,   #
-        # then scale and shift the normalized data using gamma and beta.      #
-        # Store the result in the out variable.                               #
-        #######################################################################
+
         norm_batch = (x - running_mean)/(np.sqrt(running_var + eps))
 
         out = gamma * norm_batch + beta 
-        #######################################################################
-        #                          END OF YOUR CODE                           #
-        #######################################################################
+
     else:
         raise ValueError('Invalid forward batchnorm mode "%s"' % mode)
 
@@ -285,13 +221,8 @@ def batchnorm_backward(dout, cache):
     - dgamma: Gradient with respect to scale parameter gamma, of shape (D,)
     - dbeta: Gradient with respect to shift parameter beta, of shape (D,)
     """
-    dx, dgamma, dbeta = None, None, None
-    ###########################################################################
-    # TODO: Implement the backward pass for batch normalization. Store the    #
-    # results in the dx, dgamma, and dbeta variables.                         #
-    # Referencing the original paper (https://arxiv.org/abs/1502.03167)       #
-    # might prove to be helpful.                                              #
-    ###########################################################################
+
+
     mean,variance,x_centered,norm_batch,gamma,eps = cache 
     N = dout.shape[0]
     dx_hat = dout * gamma
@@ -312,34 +243,6 @@ def batchnorm_backward(dout, cache):
     return dx, dgamma, dbeta
 
 
-def batchnorm_backward_alt(dout, cache):
-    """Alternative backward pass for batch normalization.
-
-    For this implementation you should work out the derivatives for the batch
-    normalizaton backward pass on paper and simplify as much as possible. You
-    should be able to derive a simple expression for the backward pass.
-    See the jupyter notebook for more hints.
-
-    Note: This implementation should expect to receive the same cache variable
-    as batchnorm_backward, but might not use all of the values in the cache.
-
-    Inputs / outputs: Same as batchnorm_backward
-    """
-    dx, dgamma, dbeta = None, None, None
-    ###########################################################################
-    # TODO: Implement the backward pass for batch normalization. Store the    #
-    # results in the dx, dgamma, and dbeta variables.                         #
-    #                                                                         #
-    # After computing the gradient with respect to the centered inputs, you   #
-    # should be able to compute gradients with respect to the inputs in a     #
-    # single statement; our implementation fits on a single 80-character line.#
-    ###########################################################################
-    # 
-    ###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
-
-    return dx, dgamma, dbeta
 
 
 def layernorm_forward(x, gamma, beta, ln_param):
@@ -347,10 +250,6 @@ def layernorm_forward(x, gamma, beta, ln_param):
 
     During both training and test-time, the incoming data is normalized per data-point,
     before being scaled by gamma and beta parameters identical to that of batch normalization.
-
-    Note that in contrast to batch normalization, the behavior during train and test-time for
-    layer normalization are identical, and we do not need to keep track of running averages
-    of any sort.
 
     Input:
     - x: Data of shape (N, D)
@@ -363,18 +262,9 @@ def layernorm_forward(x, gamma, beta, ln_param):
     - out: of shape (N, D)
     - cache: A tuple of values needed in the backward pass
     """
-    out, cache = None, None
+
     eps = ln_param.get("eps", 1e-5)
-    ###########################################################################
-    # TODO: Implement the training-time forward pass for layer norm.          #
-    # Normalize the incoming data, and scale and  shift the normalized data   #
-    #  using gamma and beta.                                                  #
-    # HINT: this can be done by slightly modifying your training-time         #
-    # implementation of  batch normalization, and inserting a line or two of  #
-    # well-placed code. In particular, can you think of any matrix            #
-    # transformations you could perform, that would enable you to copy over   #
-    # the batch norm code and leave it almost unchanged?                      #
-    ###########################################################################
+
     mean = np.mean(x,axis=1,keepdims= True)
     x_centered = x - mean 
     variance = np.mean(x_centered**2,axis=1,keepdims=True)
@@ -392,8 +282,6 @@ def layernorm_forward(x, gamma, beta, ln_param):
 def layernorm_backward(dout, cache):
     """Backward pass for layer normalization.
 
-    For this implementation, you can heavily rely on the work you've done already
-    for batch normalization.
 
     Inputs:
     - dout: Upstream derivatives, of shape (N, D)
@@ -404,14 +292,8 @@ def layernorm_backward(dout, cache):
     - dgamma: Gradient with respect to scale parameter gamma, of shape (D,)
     - dbeta: Gradient with respect to shift parameter beta, of shape (D,)
     """
-    dx, dgamma, dbeta = None, None, None
-    ###########################################################################
-    # TODO: Implement the backward pass for layer norm.                       #
-    #                                                                         #
-    # HINT: this can be done by slightly modifying your training-time         #
-    # implementation of batch normalization. The hints to the forward pass    #
-    # still apply!                                                            #
-    ###########################################################################
+
+
     mean,variance,x_centered,norm_batch,gamma,eps = cache 
     N = dout.shape[1]
     dx_hat = dout * gamma
@@ -433,10 +315,6 @@ def layernorm_backward(dout, cache):
 def dropout_forward(x, dropout_param):
     """Forward pass for inverted dropout.
 
-    Note that this is different from the vanilla version of dropout.
-    Here, p is the probability of keeping a neuron output, as opposed to
-    the probability of dropping a neuron output.
-    See http://cs231n.github.io/neural-networks-2/#reg for more details.
 
     Inputs:
     - x: Input data, of any shape
@@ -461,23 +339,11 @@ def dropout_forward(x, dropout_param):
     out = None
 
     if mode == "train":
-        #######################################################################
-        # TODO: Implement training phase forward pass for inverted dropout.   #
-        # Store the dropout mask in the mask variable.                        #
-        #######################################################################
         mask = (np.random.rand(*x.shape)< p) / p
         out = x * mask
-        #######################################################################
-        #                           END OF YOUR CODE                          #
-        #######################################################################
+
     elif mode == "test":
-        #######################################################################
-        # TODO: Implement the test phase forward pass for inverted dropout.   #
-        #######################################################################
         out = x
-        #######################################################################
-        #                            END OF YOUR CODE                         #
-        #######################################################################
 
     cache = (dropout_param, mask)
     out = out.astype(x.dtype, copy=False)
@@ -497,13 +363,7 @@ def dropout_backward(dout, cache):
 
     dx = None
     if mode == "train":
-        #######################################################################
-        # TODO: Implement training phase backward pass for inverted dropout   #
-        #######################################################################
-        dx = dout * mask 
-        #######################################################################
-        #                          END OF YOUR CODE                           #
-        #######################################################################
+        dx = dout * mask
     elif mode == "test":
         dx = dout
     return dx
@@ -525,9 +385,6 @@ def conv_forward_naive(x, w, b, conv_param):
         horizontal and vertical directions.
       - 'pad': The number of pixels that will be used to zero-pad the input.
 
-    During padding, 'pad' zeros should be placed symmetrically (i.e equally on both sides)
-    along the height and width axes of the input. Be careful not to modfiy the original
-    input x directly.
 
     Returns a tuple of:
     - out: Output data, of shape (N, F, H', W') where H' and W' are given by
@@ -535,14 +392,10 @@ def conv_forward_naive(x, w, b, conv_param):
       W' = 1 + (W + 2 * pad - WW) / stride
     - cache: (x, w, b, conv_param)
     """
-    out = None
+
     pad = conv_param.get("pad",1)
     stride = conv_param["stride"]
 
-    ###########################################################################
-    # TODO: Implement the convolutional forward pass.                         #
-    # Hint: you can use the function np.pad for padding.                      #
-    ###########################################################################
     # batchsize x depthsize x rows x columns
     N,_,H,W = x.shape
     F,_,HH,WW = w.shape
@@ -564,16 +417,14 @@ def conv_forward_naive(x, w, b, conv_param):
             w_end = w_start + WW
 
             out[i,j,k,l] = np.sum(padded_input[i,:,h_start:h_end,w_start:w_end] * w[j,:,:,:]) +  b[j]   
-    ###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
+
     cache = (x, w, b, conv_param)
     return out, cache
 
 
 def conv_backward_naive(dout, cache):
     """A naive implementation of the backward pass for a convolutional layer.
-https://sites.cc.gatech.edu/classes/AY2021/cs7643_spring/assets/L11_CNNs.pdf
+
     Inputs:
     - dout: Upstream derivatives.
     - cache: A tuple of (x, w, b, conv_param) as in conv_forward_naive
@@ -583,11 +434,9 @@ https://sites.cc.gatech.edu/classes/AY2021/cs7643_spring/assets/L11_CNNs.pdf
     - dw: Gradient with respect to w
     - db: Gradient with respect to b
     """
-    dx, dw, db = None, None, None
+
     x , w ,b ,conv_param = cache
-    ###########################################################################
-    # TODO: Implement the convolutional backward pass.                        #
-    ###########################################################################
+
     pad = conv_param["pad"]
     stride = conv_param["stride"]
 
@@ -621,9 +470,7 @@ https://sites.cc.gatech.edu/classes/AY2021/cs7643_spring/assets/L11_CNNs.pdf
       dx = dx_padded[:,:,pad:-pad,pad:-pad]
     else : 
       dx = dx_padded
-    ###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
+
     return dx, dw, db
 
 
@@ -637,9 +484,6 @@ def max_pool_forward_naive(x, pool_param):
       - 'pool_width': The width of each pooling region
       - 'stride': The distance between adjacent pooling regions
 
-    No padding is necessary here, eg you can assume:
-      - (H - pool_height) % stride == 0
-      - (W - pool_width) % stride == 0
 
     Returns a tuple of:
     - out: Output data, of shape (N, C, H', W') where H' and W' are given by
@@ -647,10 +491,8 @@ def max_pool_forward_naive(x, pool_param):
       W' = 1 + (W - pool_width) / stride
     - cache: (x, pool_param)
     """
-    out = None
-    ###########################################################################
-    # TODO: Implement the max-pooling forward pass                            #
-    ###########################################################################
+
+
     N,C,H,W = x.shape
     pool_height = pool_param["pool_height"]
     pool_width = pool_param["pool_width"]
@@ -666,9 +508,7 @@ def max_pool_forward_naive(x, pool_param):
         for k in range(H_out):
           for l in range(W_out):                  # start : stop            # start : stop 
             out[i,j,k,l] = np.max(x[i,j,k * stride : k * stride + pool_height, l * stride : l * stride + pool_width ])
-    ###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
+
     cache = (x, pool_param)
     return out, cache
 
@@ -683,11 +523,9 @@ def max_pool_backward_naive(dout, cache):
     Returns:
     - dx: Gradient with respect to x
     """
-    dx = None
+
     x, pool_param = cache 
-    ###########################################################################
-    # TODO: Implement the max-pooling backward pass                           #
-    ###########################################################################
+
     N,C,H,W = x.shape
     pool_height = pool_param["pool_height"]
     pool_width = pool_param["pool_width"]
@@ -709,9 +547,7 @@ def max_pool_backward_naive(dout, cache):
 
             # do element-wise multiply to emulate 1(x>0) , a dot-product will mess up the result 
             dx[i,j,k * stride : k * stride + pool_height, l * stride : l * stride + pool_width ] += mask * dout[i,j,k,l]
-    ###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
+
     return dx
 
 
@@ -736,24 +572,15 @@ def spatial_batchnorm_forward(x, gamma, beta, bn_param):
     - out: Output data, of shape (N, C, H, W)
     - cache: Values needed for the backward pass
     """
-    out, cache = None, None
 
-    ###########################################################################
-    # TODO: Implement the forward pass for spatial batch normalization.       #
-    #                                                                         #
-    # HINT: You can implement spatial batch normalization by calling the      #
-    # vanilla version of batch normalization you implemented above.           #
-    # Your implementation should be very short; ours is less than five lines. #
-    ###########################################################################
+
+
     flatten_input = x.transpose(0, 2, 3, 1).reshape(-1,x.shape[1]) #(N*W*H,C)
-    #print(flatten_input.shape)
 
     out,cache = batchnorm_forward(flatten_input,gamma,beta,bn_param)
     
     out = out.reshape(x.shape[0],x.shape[2],x.shape[3],x.shape[1]).transpose(0, 3, 1, 2)
-    ###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
+
 
     return out, cache
 
@@ -770,24 +597,16 @@ def spatial_batchnorm_backward(dout, cache):
     - dgamma: Gradient with respect to scale parameter, of shape (C,)
     - dbeta: Gradient with respect to shift parameter, of shape (C,)
     """
-    dx, dgamma, dbeta = None, None, None
 
-    ###########################################################################
-    # TODO: Implement the backward pass for spatial batch normalization.      #
-    #                                                                         #
-    # HINT: You can implement spatial batch normalization by calling the      #
-    # vanilla version of batch normalization you implemented above.           #
-    # Your implementation should be very short; ours is less than five lines. #
-    ###########################################################################
+
+
     flatten_input = dout.transpose(0, 2, 3, 1).reshape(-1,dout.shape[1])
 
     dx,dgamma,dbeta = batchnorm_backward(flatten_input,cache)
 
     dx = dx.reshape(dout.shape[0],dout.shape[2],dout.shape[3],dout.shape[1]).transpose(0, 3, 1, 2)
 
-    ###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
+
 
     return dx, dgamma, dbeta
 
@@ -812,15 +631,9 @@ def spatial_groupnorm_forward(x, gamma, beta, G, gn_param):
     - out: Output data, of shape (N, C, H, W)
     - cache: Values needed for the backward pass
     """
-    out, cache = None, None
+
     eps = gn_param.get("eps", 1e-5)
-    ###########################################################################
-    # TODO: Implement the forward pass for spatial group normalization.       #
-    # This will be extremely similar to the layer norm implementation.        #
-    # In particular, think about how you could transform the matrix so that   #
-    # the bulk of the code is similar to both train-time batch normalization  #
-    # and layer normalization!                                                #
-    ###########################################################################
+
     N,C,H,W = x.shape
 
     assert C % G == 0, "C must be divisible by G for group norm " 
@@ -837,10 +650,7 @@ def spatial_groupnorm_forward(x, gamma, beta, G, gn_param):
     out = gamma *x_out + beta
     cache = (G,mean,variance,x_centered,x_out,gamma,eps)
 
-    
-    ###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
+
     return out, cache
 
 
@@ -856,12 +666,8 @@ def spatial_groupnorm_backward(dout, cache):
     - dgamma: Gradient with respect to scale parameter, of shape (1, C, 1, 1)
     - dbeta: Gradient with respect to shift parameter, of shape (1, C, 1, 1)
     """
-    dx, dgamma, dbeta = None, None, None
 
-    ###########################################################################
-    # TODO: Implement the backward pass for spatial group normalization.      #
-    # This will be extremely similar to the layer norm implementation.        #
-    ###########################################################################
+
     G,mean,variance,x_centered,x_out,gamma,eps = cache 
     N,C,H,W = dout.shape
     D = (C//G)*H*W
@@ -880,7 +686,5 @@ def spatial_groupnorm_backward(dout, cache):
     dx = (dx_hat/np.sqrt(variance + eps))  + (dvar * 2.0 * x_centered / D) + (dmean / D)
 
     dx = dx.reshape(N,C,H,W)
-    ###########################################################################
-    #                             END OF YOUR CODE                            #
-    ###########################################################################
+
     return dx, dgamma, dbeta
